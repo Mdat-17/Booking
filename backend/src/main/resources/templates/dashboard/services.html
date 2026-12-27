@@ -2,6 +2,16 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Quản lý dịch vụ — ĐặtLịch')}"></head>
 <body>
+<style>
+  @media (max-width: 768px) {
+    .dash-main .input,
+    .dash-main .select,
+    .dash-main .textarea {
+      font-size: 16px !important;
+    }
+  }
+</style>
+
 <div class="dash-shell">
   <aside th:replace="~{fragments/layout :: sidebar(${activeNav}, ${owner.shopName}, ${owner.fullName}, ${owner.shopSlug})}"></aside>
 
@@ -9,20 +19,29 @@
     <header th:replace="~{fragments/layout :: mobileTopbar(${owner.shopName}, ${owner.shopSlug})}"></header>
 
     <main class="dash-content stack-lg">
-      <div>
-        <h1 style="margin:0;font-size:24px;">Quản lý dịch vụ</h1>
-        <p class="muted" style="margin:4px 0 0;">Thiết lập tên, giá và thời lượng để hệ thống tự tính giờ trống.</p>
+      <!-- Tiêu đề + Nút mở form -->
+      <div class="between" style="align-items:center;gap:10px;">
+        <h1 style="margin:0;font-size:24px;">Dịch vụ</h1>
+        <button id="toggleServiceFormBtn" type="button" class="btn btn-primary btn-sm"
+                style="width:32px;height:32px;padding:0;font-size:18px;line-height:1;flex-shrink:0;"
+                aria-label="Thêm dịch vụ"
+                th:attr="data-open-on-load=${editing != null or error != null}">+</button>
       </div>
 
       <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
       <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
 
-      <!-- Create / Edit Service Form -->
-      <form th:action="${editing != null ? '/dashboard/services/' + editing.id : '/dashboard/services'}"
-            method="post" class="card stack">
+      <!-- Form thêm / sửa: mặc định ẩn, chỉ mở khi bấm nút hoặc đang sửa / có lỗi -->
+      <form id="serviceFormCard"
+            th:action="${editing != null ? '/dashboard/services/' + editing.id : '/dashboard/services'}"
+            method="post" class="card stack"
+            th:styleappend="${editing != null or error != null} ? '' : 'display:none;'">
         <div class="between">
           <h2 style="margin:0;font-size:16px;" th:text="${editing != null ? 'Chỉnh sửa dịch vụ' : 'Thêm dịch vụ mới'}"></h2>
-          <a th:if="${editing != null}" th:href="@{/dashboard/services}" class="btn btn-secondary btn-sm">Hủy sửa</a>
+          <div class="row">
+            <a th:if="${editing != null}" th:href="@{/dashboard/services}" class="btn btn-secondary btn-sm">Hủy sửa</a>
+            <button th:if="${editing == null}" id="closeServiceFormBtn" type="button" class="btn btn-ghost btn-sm">Đóng</button>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -58,7 +77,7 @@
         </div>
       </form>
 
-      <!-- Services List -->
+      <!-- Danh sách dịch vụ: giữ nguyên giao diện thẻ grid-2 ban đầu -->
       <div th:if="${#lists.isEmpty(services)}" class="card muted" style="text-align:center;padding:36px 16px;">
         Tiệm chưa có dịch vụ nào. Hãy thêm dịch vụ đầu tiên ở form phía trên.
       </div>
@@ -92,5 +111,42 @@
 
   <nav th:replace="~{fragments/layout :: bottomNav(${activeNav})}"></nav>
 </div>
+
+<script>
+  (function () {
+    const toggleBtn = document.getElementById('toggleServiceFormBtn');
+    const closeBtn = document.getElementById('closeServiceFormBtn');
+    const formCard = document.getElementById('serviceFormCard');
+    const nameInput = document.getElementById('svcName');
+    if (!toggleBtn || !formCard) return;
+
+    const isEditing = toggleBtn.dataset.openOnLoad === 'true';
+    function syncToggleLabel() {
+      if (isEditing) {
+        toggleBtn.style.display = 'none';
+        return;
+      }
+      const hidden = formCard.style.display === 'none';
+      toggleBtn.textContent = hidden ? '+' : '×';
+      toggleBtn.setAttribute('aria-label', hidden ? 'Thêm dịch vụ' : 'Ẩn form');
+    }
+
+    syncToggleLabel();
+
+    toggleBtn.addEventListener('click', function () {
+      const hidden = formCard.style.display === 'none';
+      formCard.style.display = hidden ? '' : 'none';
+      syncToggleLabel();
+      if (hidden && nameInput) nameInput.focus();
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        formCard.style.display = 'none';
+        syncToggleLabel();
+      });
+    }
+  })();
+</script>
 </body>
 </html>

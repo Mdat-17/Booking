@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-SalonBookingApplication<vn.datlich-salon-booking-backend>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "vn.datlich.SalonBookingApplication",
+      "projectName": "vn.datlich-salon-booking-backend",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

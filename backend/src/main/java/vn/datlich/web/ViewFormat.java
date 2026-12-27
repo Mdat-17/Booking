@@ -59,7 +59,7 @@ public class ViewFormat {
             case 4 -> "Thứ 5";
             case 5 -> "Thứ 6";
             case 6 -> "Thứ 7";
-            case 7 -> "Chủ nhật";
+            case 7 -> "CN";
             default -> "";
         };
     }

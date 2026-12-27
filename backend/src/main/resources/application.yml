@@ -2,9 +2,9 @@ spring:
   application:
     name: salon-booking-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/salon_booking}
-    username: ${SPRING_DATASOURCE_USERNAME:salon_user}
-    password: ${SPRING_DATASOURCE_PASSWORD:salon_pass_change_me}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:salon_booking}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:salon_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:salon_pass_change_me}}
   jpa:
     open-in-view: false
     hibernate:

@@ -1,69 +1,233 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('ĐặtLịch — Phần mềm đặt lịch cho Salon, Spa & Tiệm Nail')}"></head>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Đặt Lịch — Phần mềm đặt lịch cho Salon, Spa &amp; Tiệm Nail</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    html, body {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a th:href="@{/}" class="logo">
-      <span class="brand-mark">Đ</span>
-      <span>ĐặtLịch</span>
-    </a>
-    <nav class="row">
-      <a th:href="@{/login}" class="btn btn-ghost">Đăng nhập</a>
-      <a th:href="@{/register}" class="btn btn-primary">Tạo tiệm miễn phí</a>
-    </nav>
-  </div>
-</header>
 
-<main>
-  <section class="container">
-    <div class="hero">
-      <span class="pill">Dành cho Salon tóc, Spa &amp; Tiệm Nail Việt Nam</span>
-      <h1>Quản lý lịch hẹn gọn gàng, khách tự đặt online 24/7</h1>
-      <p style="font-size:16px;color:var(--muted);margin:0 0 26px;">
-        Ngừng ghi sổ tay và nhắn tin qua lại để dò giờ trống. Tạo trang đặt lịch riêng cho tiệm,
-        duyệt khách trên điện thoại và giữ lịch chính xác tuyệt đối.
-      </p>
-      <div class="row">
-        <a th:href="@{/register}" class="btn btn-primary" style="padding:12px 24px;">Bắt đầu ngay</a>
-        <a th:href="@{/login}" class="btn btn-secondary" style="padding:12px 24px;">Tôi đã có tài khoản</a>
+  <header class="topbar">
+    <div class="topbar-inner" style="padding:10px 16px;gap:12px;position:relative;">
+      <a href="/" class="logo" style="gap:8px;font-size:16px;">
+        <span class="brand-mark" style="width:30px;height:30px;border-radius:9px;font-size:14px;">Đ</span>
+        <span>ĐặtLịch</span>
+      </a>
+
+      <div style="position:relative;flex-shrink:0;">
+        <button type="button" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="mobile-menu" onclick="toggleMobileMenu(event, this)" style="padding:7px 11px;line-height:1;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <nav id="mobile-menu" class="card" hidden style="position:absolute;right:0;top:calc(100% + 10px);width:236px;padding:8px;z-index:30;box-shadow:var(--shadow-md);border-radius:16px;display:flex;flex-direction:column;gap:2px;">
+          <a href="#overview" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Tổng quan</a>
+          <a href="#features" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Tính năng</a>
+          <a href="#pricing" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Bảng giá</a>
+          <div style="height:1px;background:var(--border);margin:6px 4px;"></div>
+          <a href="/login" class="btn btn-ghost btn-sm btn-block" style="justify-content:flex-start;padding:8px 12px;border-radius:10px;">Đăng nhập</a>
+          <a href="/register" class="btn btn-primary btn-sm btn-block" style="padding:9px 12px;border-radius:10px;margin-top:2px;">Dùng thử miễn phí</a>
+        </nav>
       </div>
     </div>
-  </section>
+  </header>
 
-  <section style="background:rgba(255,255,255,.7);border-top:1px solid var(--border);padding:44px 0;">
-    <div class="container">
-      <h2 style="margin:0 0 22px;font-size:22px;">Đủ tính năng cần thiết để vận hành tiệm mỗi ngày</h2>
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin:0 0 6px;font-size:16px;">Trang đặt lịch riêng</h3>
-          <p class="muted" style="margin:0;">Mỗi tiệm nhận một đường dẫn <code>/booking/ten-tiem</code> gọn đẹp để gắn lên Facebook, Zalo, Instagram.</p>
+  <main>
+    <div class="container stack-lg">
+
+      <!-- Tổng quan / Hero -->
+      <section id="overview" class="grid-2" style="align-items:center;padding-top:44px;gap:28px;">
+        <div class="hero" style="padding:0;max-width:none;">
+          <span class="pill">Salon tóc · Spa · Nail</span>
+          <h1>Nhận lịch online, không còn trùng giờ</h1>
+          <p class="muted" style="font-size:16px;margin:0 0 24px;">
+            Tạo trang đặt lịch riêng cho tiệm, khách tự chọn dịch vụ và giờ trống. Bạn duyệt nhanh trên điện thoại,
+            không cần ghi sổ hay nhắn tin dò giờ.
+          </p>
+          <div class="row" style="flex-wrap:nowrap;">
+            <a href="/register" class="btn btn-primary" style="flex:1;white-space:nowrap;">Tạo tiệm miễn phí</a>
+            <a href="/login" class="btn btn-secondary" style="flex:1;white-space:nowrap;">Tôi đã có tài khoản</a>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px;font-size:16px;">Tự động chặn trùng giờ</h3>
-          <p class="muted" style="margin:0;">Tính khung giờ trống theo thời lượng dịch vụ, giờ mở cửa và ngày nghỉ. Không bao giờ nhận chồng lịch.</p>
+
+        <!-- Minh họa trang đặt lịch -->
+        <div class="card stack" aria-hidden="true">
+          <div class="between">
+            <div>
+              <div style="font-weight:700;">Thứ Bảy, 2/1</div>
+              <div class="muted">Gội đầu dưỡng sinh · 60 phút</div>
+            </div>
+            <span class="badge badge-completed">Còn chỗ</span>
+          </div>
+          <div class="slot-grid">
+            <span class="slot-btn">09:00</span>
+            <span class="slot-btn disabled">09:30</span>
+            <span class="slot-btn selected">10:00</span>
+            <span class="slot-btn">10:30</span>
+            <span class="slot-btn">11:00</span>
+            <span class="slot-btn disabled">11:30</span>
+            <span class="slot-btn">13:00</span>
+            <span class="slot-btn">14:00</span>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px;font-size:16px;">Khách đặt không cần tài khoản</h3>
-          <p class="muted" style="margin:0;">Chỉ cần chọn dịch vụ, ngày giờ, nhập tên và số điện thoại. Thao tác mượt trên điện thoại trong 30 giây.</p>
+      </section>
+
+      <!-- Tính năng -->
+      <section id="features" style="padding:12px 0;">
+        <div class="grid-2" style="gap:16px;">
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:4px;">Khung giờ tự cập nhật</div>
+            <div class="muted">Khách đặt xong là khóaslot ngay, bớt hẳn cảnh nhắn tin hỏi lại từng ca.</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:4px;">Duyệt lịch trên điện thoại</div>
+            <div class="muted">Xác nhận, đổi giờ hoặc hủy chỉ một chạm giữa lúc đang làm cho khách.</div>
+          </div>
         </div>
-        <div class="card">
-          <h3 style="margin:0 0 6px;font-size:16px;">Quản lý lịch &amp; doanh thu</h3>
-          <p class="muted" style="margin:0;">Duyệt lịch nhanh: xác nhận, từ chối, hủy, hoàn thành. Theo dõi lịch theo ngày/tuần và doanh thu dự kiến.</p>
+      </section>
+
+      <!-- Bảng giá -->
+      <section id="pricing" style="padding:20px 0;">
+        <div class="stack" style="margin-bottom:22px;">
+          <h2 style="margin:0;font-size:26px;letter-spacing:-0.015em;">Bảng giá</h2>
+          <p class="muted" style="margin:0;">Bắt đầu với tiệm 1 người, nâng cấp khi cần chia ca và tự động nhắc khách.</p>
         </div>
-      </div>
+
+        <div class="grid-2" style="align-items:stretch;gap:18px;">
+
+          <!-- Gói Miễn phí -->
+          <div class="card stack" style="padding:26px;display:flex;flex-direction:column;">
+            <div class="between">
+              <span class="badge badge-completed">Miễn phí</span>
+              <span class="muted small">1 người làm</span>
+            </div>
+            <div>
+              <h3 style="margin:4px 0;font-size:20px;">Gói Miễn phí</h3>
+              <div class="kpi-value" style="font-size:34px;">0đ <span class="muted"
+                  style="font-size:14px;font-weight:500;">/ tháng</span></div>
+              <p class="muted" style="margin:6px 0 0;">Đủ cho tiệm nhỏ tự nhận lịch và theo dõi doanh thu.</p>
+            </div>
+
+            <div class="card card-flush" style="box-shadow:none;flex:1;">
+              <div class="list-item" style="padding:10px 14px;"><span>✓ 1 tiệm, 1 nhân viên</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Trang đặt lịch riêng, tự chọn dịch vụ</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Duyệt, xác nhận, từ chối, hủy lịch</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Tự động chống trùng lịch</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Quản lý dịch vụ, giá và thời lượng</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Xem lịch trống theo ngày &amp; thông báo nội bộ</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Thống kê cơ bản: lượt đặt và doanh thu</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span>✓ Hướng dẫn sử dụng theo lịch hẹn</span></div>
+            </div>
+
+            <a href="/register" class="btn btn-secondary btn-block">Tạo tiệm miễn phí</a>
+          </div>
+
+          <!-- Gói PREMIUM -->
+          <div class="card stack"
+            style="padding:26px;display:flex;flex-direction:column;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);">
+            <div class="between">
+              <span class="badge badge-confirmed">PREMIUM</span>
+              <span class="price small">Khuyên dùng</span>
+            </div>
+            <div>
+              <h3 style="margin:4px 0;font-size:20px;">Gói PREMIUM</h3>
+              <div class="kpi-value price" style="font-size:34px;">399.000đ <span class="muted"
+                  style="font-size:14px;font-weight:500;">/ tháng</span></div>
+              <p class="muted" style="margin:6px 0 0;">Cho tiệm có đội ngũ, cần nhắc lịch và giữ khách quay lại.</p>
+            </div>
+
+            <div class="card card-flush" style="box-shadow:none;flex:1;">
+              <div class="list-item" style="padding:10px 14px;background:var(--surface-muted);">
+                <span class="muted small">Gồm gói Miễn phí, thêm:</span>
+              </div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Tối đa 5 nhân viên, ca &amp; ngày nghỉ riêng</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Gợi ý giờ trống &amp; dịch vụ phù hợp</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Báo lịch qua Gmail &amp; Zalo OA (100 tin/tháng)</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Tự động xác nhận, nhắc lịch &amp; gọi khách lại</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Đổi lịch nâng cao, hồ sơ &amp; lịch sử khách</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Voucher, tên miền/trang riêng &amp; gallery 2GB</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Dashboard khách mới/cũ &amp; xuất Excel</span></div>
+              <div class="list-item" style="padding:10px 14px;"><span><strong class="price">+</strong> Hỗ trợ kỹ thuật 24/7</span></div>
+            </div>
+
+            <a href="/register?plan=premium" class="btn btn-primary btn-block">Đăng ký PREMIUM</a>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta-band">
+        <div class="between">
+          <div>
+            <h2>Mở trang đặt lịch cho tiệm</h2>
+            <p style="margin-bottom:0;">Thêm vài dịch vụ đầu tiên rồi gửi link cho khách quen.</p>
+          </div>
+          <a href="/register" class="btn btn-secondary">Tạo trang đặt lịch</a>
+        </div>
+      </section>
+
     </div>
-  </section>
+  </main>
 
-  <section class="container">
-    <div class="cta-band">
-      <h2>Sẵn sàng nhận lịch hẹn online cho tiệm của bạn?</h2>
-      <p>Đăng ký trong chưa đầy 1 phút, thêm dịch vụ và gửi ngay đường dẫn đặt lịch cho khách quen.</p>
-      <a th:href="@{/register}" class="btn" style="background:#fff;color:var(--brand-hover);">Tạo trang đặt lịch cho tiệm</a>
-    </div>
-  </section>
-</main>
+  <footer class="footer">© 2026 ĐặtLịch</footer>
 
-<footer class="footer">© 2026 ĐặtLịch — Nền tảng đặt lịch hẹn cho Salon, Spa &amp; Tiệm Nail.</footer>
+  <script>
+    function setMobileMenuOpen(open) {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.querySelector('[aria-controls="mobile-menu"]');
+      if (!menu || !btn) return;
+      menu.hidden = !open;
+      menu.style.display = open ? 'flex' : 'none';
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    function toggleMobileMenu(e, btn) {
+      e.stopPropagation();
+      const menu = document.getElementById('mobile-menu');
+      if (!menu) return;
+      setMobileMenuOpen(menu.hidden);
+    }
+
+    function closeMobileMenu() {
+      setMobileMenuOpen(false);
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.querySelector('[aria-controls="mobile-menu"]');
+      if (!menu || !btn || menu.hidden) return;
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMobileMenu();
+    });
+
+    // Chặn double-tap zoom trên iOS Safari (vốn có thể bỏ qua user-scalable=no)
+    (function () {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+    })();
+  </script>
+
 </body>
+
 </html>

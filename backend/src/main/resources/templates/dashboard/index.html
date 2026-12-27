@@ -8,84 +8,108 @@
   <div class="dash-main">
     <header th:replace="~{fragments/layout :: mobileTopbar(${owner.shopName}, ${owner.shopSlug})}"></header>
 
-    <main class="dash-content stack-lg">
-      <div class="between">
-        <div>
-          <h1 style="margin:0;font-size:24px;">Tổng quan hôm nay</h1>
-          <div class="muted" th:text="${@fmt.weekdayDate(summary.today)}"></div>
+    <main class="dash-content stack" style="gap:10px;">
+      <!-- Tiêu đề -->
+      <div class="between" style="align-items:baseline;gap:10px;">
+        <div class="row" style="gap:8px;align-items:baseline;min-width:0;">
+          <h1 style="margin:0;font-size:20px;font-weight:700;white-space:nowrap;">Tổng quan</h1>
+          <span class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                th:text="${@fmt.weekdayDate(summary.today)}"></span>
         </div>
-        <a th:href="@{/dashboard/bookings}" style="font-size:14px;font-weight:600;color:var(--brand);">Xem tất cả lịch hẹn →</a>
+        <a th:href="@{/dashboard/bookings}" class="small"
+           style="font-weight:600;color:var(--brand);white-space:nowrap;flex-shrink:0;">Tất cả lịch →</a>
       </div>
 
-      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-      <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
+      <div th:if="${error}" class="alert alert-error" style="margin-bottom:0;" th:text="${error}"></div>
+      <div th:if="${notice}" class="alert alert-success" style="margin-bottom:0;" th:text="${notice}"></div>
 
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">Lịch hôm nay</div>
-          <div class="kpi-value" th:text="${summary.todayBookings}">0</div>
-          <div class="small muted" th:text="${summary.todayConfirmed + ' xác nhận · ' + summary.todayCompleted + ' xong'}"></div>
+      <!-- 4 thẻ KPI gọn -->
+      <div class="grid-4" style="gap:8px;">
+        <div class="card" style="padding:10px 12px;">
+          <div class="kpi-label" style="font-size:11.5px;">Hôm nay</div>
+          <div class="kpi-value" style="font-size:22px;margin:2px 0;" th:text="${summary.todayBookings}">0</div>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+               th:text="${summary.todayConfirmed + ' duyệt · ' + summary.todayCompleted + ' xong'}"></div>
         </div>
-        <div class="card">
-          <div class="kpi-label">Lịch tuần này</div>
-          <div class="kpi-value" th:text="${summary.weekBookings}">0</div>
-          <div class="small muted" th:text="${summary.todayCancelledOrRejected + ' hủy/từ chối hôm nay'}"></div>
+        <div class="card" style="padding:10px 12px;">
+          <div class="kpi-label" style="font-size:11.5px;">Tuần này</div>
+          <div class="kpi-value" style="font-size:22px;margin:2px 0;" th:text="${summary.weekBookings}">0</div>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+               th:text="${summary.todayCancelledOrRejected + ' hủy/từ chối'}"></div>
         </div>
-        <div class="card">
-          <div class="kpi-label">Chờ xác nhận</div>
-          <div class="kpi-value" style="color:var(--amber);" th:text="${summary.pendingTotal}">0</div>
-          <div class="small muted" th:text="${summary.todayPending + ' lịch trong hôm nay'}"></div>
+        <div class="card" style="padding:10px 12px;">
+          <div class="kpi-label" style="font-size:11.5px;">Chờ duyệt</div>
+          <div class="kpi-value" style="font-size:22px;margin:2px 0;color:var(--amber);" th:text="${summary.pendingTotal}">0</div>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+               th:text="${summary.todayPending + ' hôm nay'}"></div>
         </div>
-        <div class="card">
-          <div class="kpi-label">Doanh thu dự kiến</div>
-          <div class="kpi-value" style="color:var(--green);font-size:22px;" th:text="${@fmt.vnd(summary.estimatedRevenueWeekVnd)}">0₫</div>
-          <div class="small muted" th:text="'Hôm nay: ' + ${@fmt.vnd(summary.estimatedRevenueTodayVnd)}"></div>
+        <div class="card" style="padding:10px 12px;">
+          <div class="kpi-label" style="font-size:11.5px;">Dự kiến tuần</div>
+          <div class="kpi-value mono" style="font-size:18px;margin:3px 0;color:var(--green);"
+               th:text="${@fmt.vnd(summary.estimatedRevenueWeekVnd)}">0₫</div>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+               th:text="'Hôm nay: ' + ${@fmt.vnd(summary.estimatedRevenueTodayVnd)}"></div>
         </div>
       </div>
 
+      <!-- Danh sách sắp tới
       <section class="card card-flush">
-        <div class="between" style="padding:14px 18px;border-bottom:1px solid var(--border);">
-          <h2 style="margin:0;font-size:15px;">Lịch hẹn sắp tới trong tuần</h2>
-          <span class="small muted">Đã hoàn thành tuần: <strong th:text="${@fmt.vnd(summary.completedRevenueWeekVnd)}">0₫</strong></span>
+        <div class="between" style="padding:8px 14px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:nowrap;">
+          <h2 style="margin:0;font-size:13.5px;font-weight:700;white-space:nowrap;">Sắp tới trong tuần</h2>
+          <span class="small muted mono" style="white-space:nowrap;flex-shrink:0;">
+            Xong: <strong th:text="${@fmt.vnd(summary.completedRevenueWeekVnd)}">0₫</strong>
+          </span>
         </div>
 
-        <div th:if="${#lists.isEmpty(summary.upcomingBookings)}" class="muted" style="padding:36px 18px;text-align:center;">
+        <div th:if="${#lists.isEmpty(summary.upcomingBookings)}" class="muted" style="padding:22px 14px;text-align:center;">
           Chưa có lịch hẹn chờ xử lý hoặc đã xác nhận trong tuần này.
         </div>
 
-        <div th:each="b : ${summary.upcomingBookings}" class="list-item">
-          <div>
-            <div class="row">
-              <strong class="mono" th:text="${b.startTime + ' – ' + b.endTime}"></strong>
-              <span class="small muted" th:text="${@fmt.date(b.date)}"></span>
-              <span th:class="${@fmt.statusClass(b.status)}" th:text="${@fmt.statusLabel(b.status)}"></span>
+        <div th:each="b : ${summary.upcomingBookings}" class="list-item"
+             style="padding:9px 14px;gap:8px;align-items:center;">
+          <div style="min-width:0;flex:1;">
+            <div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap;">
+              <strong class="mono" style="font-size:12.5px;white-space:nowrap;"
+                      th:text="${b.startTime + '–' + b.endTime}"></strong>
+              <span class="small muted mono" style="white-space:nowrap;"
+                    th:text="${@fmt.date(b.date)}"></span>
+              <span th:class="${@fmt.statusClass(b.status)}" style="padding:1px 7px;font-size:10.5px;flex-shrink:0;"
+                    th:text="${@fmt.statusLabel(b.status)}"></span>
             </div>
-            <div style="margin-top:4px;font-size:14px;">
-              <strong th:text="${b.customerName}"></strong>
-              <a th:href="'tel:' + ${b.customerPhone}" class="muted" th:text="' · ' + ${b.customerPhone}"></a>
+
+            <div class="small" style="margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              <strong style="font-size:13.5px;" th:text="${b.customerName}"></strong>
+              <a th:href="'tel:' + ${b.customerPhone}" class="muted mono" th:text="' · ' + ${b.customerPhone}"></a>
             </div>
-            <div class="small muted" th:text="${b.serviceName + ' · ' + @fmt.vnd(b.servicePriceVnd)}"></div>
+
+            <div class="small muted" style="margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              <span th:text="${b.serviceName}"></span>
+              <span class="price mono" style="font-size:12px;" th:text="' · ' + ${@fmt.vnd(b.servicePriceVnd)}"></span>
+            </div>
           </div>
 
-          <div class="row">
-            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+          <div class="row" style="gap:8px;flex-shrink:0;align-items:center;">
+            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post" style="margin:0;">
               <input type="hidden" name="status" value="CONFIRMED">
               <input type="hidden" name="redirectTo" value="/dashboard">
-              <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
+              <button type="submit" class="btn btn-ghost btn-sm"
+                      style="padding:2px 0;color:var(--green);font-weight:600;white-space:nowrap;">Duyệt</button>
             </form>
-            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post" style="margin:0;">
               <input type="hidden" name="status" value="REJECTED">
               <input type="hidden" name="redirectTo" value="/dashboard">
-              <button type="submit" class="btn btn-danger-soft btn-sm">Từ chối</button>
+              <button type="submit" class="btn btn-ghost btn-sm"
+                      style="padding:2px 0;color:var(--rose);font-weight:500;white-space:nowrap;">Từ chối</button>
             </form>
-            <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+            <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post" style="margin:0;">
               <input type="hidden" name="status" value="COMPLETED">
               <input type="hidden" name="redirectTo" value="/dashboard">
-              <button type="submit" class="btn btn-primary btn-sm">Hoàn thành</button>
+              <button type="submit" class="btn btn-ghost btn-sm"
+                      style="padding:2px 0;color:var(--brand);font-weight:600;white-space:nowrap;">Hoàn thành</button>
             </form>
           </div>
         </div>
-      </section>
+      </section> -->
     </main>
   </div>
 
