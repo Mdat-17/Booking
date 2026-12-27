@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản trị ĐặtLịch — Super Admin')}"></head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner" style="max-width:1120px;">
+    <div class="row">
+      <span class="brand-mark">A</span>
+      <div>
+        <div style="font-weight:700;font-size:15px;">Quản trị ĐặtLịch</div>
+        <div class="small muted" th:text="${admin.email}">admin@datlich.vn</div>
+      </div>
+    </div>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="btn btn-secondary btn-sm">Đăng xuất</button>
+    </form>
+  </div>
+</header>
+
+<main class="container stack-lg" style="max-width:1120px;padding-top:24px;padding-bottom:44px;">
+  <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+  <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="kpi-label">Tổng cửa hàng</div>
+      <div class="kpi-value" th:text="${overview.totalShops}">0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Đang hoạt động</div>
+      <div class="kpi-value" style="color:var(--green);" th:text="${overview.activeShops}">0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Đang tạm khóa</div>
+      <div class="kpi-value" style="color:var(--muted);" th:text="${overview.inactiveShops}">0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Tổng lịch hẹn</div>
+      <div class="kpi-value" th:text="${overview.totalBookings}">0</div>
+      <div class="small muted" th:text="${overview.totalServices + ' dịch vụ đã tạo'}"></div>
+    </div>
+  </div>
+
+  <section class="card card-flush">
+    <div class="between" style="padding:14px 18px;border-bottom:1px solid var(--border);">
+      <h2 style="margin:0;font-size:16px;" th:text="'Danh sách cửa hàng (' + ${#lists.size(shops)} + ')'">Danh sách cửa hàng</h2>
+      <form th:action="@{/admin}" method="get" class="row">
+        <input name="q" class="input" style="width:230px;padding:7px 12px;" placeholder="Tìm tên tiệm, slug, email..." th:value="${q}">
+        <button type="submit" class="btn btn-secondary btn-sm">Tìm</button>
+      </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(shops)}" class="muted" style="padding:36px 18px;text-align:center;">
+      Chưa có cửa hàng nào khớp tìm kiếm.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(shops)}" class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Cửa hàng</th>
+            <th>Chủ tiệm</th>
+            <th style="text-align:center;">Dịch vụ</th>
+            <th style="text-align:center;">Lịch hẹn</th>
+            <th>Ngày tạo</th>
+            <th>Trạng thái</th>
+            <th style="text-align:right;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="s : ${shops}">
+            <td>
+              <div style="font-weight:700;" th:text="${s.name}"></div>
+              <a th:href="@{/booking/{slug}(slug=${s.slug})}" target="_blank"
+                 class="small" style="color:var(--brand);font-weight:600;" th:text="'/booking/' + ${s.slug}"></a>
+            </td>
+            <td>
+              <div style="font-weight:600;" th:text="${s.ownerName}"></div>
+              <div class="small muted" th:text="${s.ownerEmail}"></div>
+              <div th:if="${s.phone}" class="small muted" th:text="${s.phone}"></div>
+            </td>
+            <td style="text-align:center;font-weight:600;" th:text="${s.totalServices}">0</td>
+            <td style="text-align:center;font-weight:600;" th:text="${s.totalBookings}">0</td>
+            <td class="small muted" th:text="${@fmt.instantDate(s.createdAt)}"></td>
+            <td>
+              <span th:class="${s.active ? 'badge badge-completed' : 'badge badge-cancelled'}"
+                    th:text="${s.active ? 'Đang hoạt động' : 'Tạm khóa'}"></span>
+            </td>
+            <td style="text-align:right;">
+              <form th:action="@{/admin/shops/{id}/status(id=${s.id})}" method="post">
+                <input type="hidden" name="active" th:value="${!s.active}">
+                <button type="submit"
+                        th:class="${s.active ? 'btn btn-danger-soft btn-sm' : 'btn btn-success btn-sm'}"
+                        th:text="${s.active ? 'Khóa tiệm' : 'Mở lại'}"></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

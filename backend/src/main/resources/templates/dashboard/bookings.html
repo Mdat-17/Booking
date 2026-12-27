@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý lịch hẹn — ĐặtLịch')}"></head>
+<body>
+<div class="dash-shell">
+  <aside th:replace="~{fragments/layout :: sidebar(${activeNav}, ${owner.shopName}, ${owner.fullName}, ${owner.shopSlug})}"></aside>
+
+  <div class="dash-main">
+    <header th:replace="~{fragments/layout :: mobileTopbar(${owner.shopName}, ${owner.shopSlug})}"></header>
+
+    <main class="dash-content stack">
+      <div class="between">
+        <h1 style="margin:0;font-size:24px;">Quản lý lịch hẹn</h1>
+        <div class="row" style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:4px;gap:4px;">
+          <a th:href="@{/dashboard/bookings(view='day',anchor=${anchorDate},status=${statusFilter})}"
+             th:class="${viewMode == 'day'} ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'">Theo ngày</a>
+          <a th:href="@{/dashboard/bookings(view='week',anchor=${anchorDate},status=${statusFilter})}"
+             th:class="${viewMode == 'week'} ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'">Theo tuần</a>
+        </div>
+      </div>
+
+      <div class="card between" style="padding:10px 14px;">
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${prevDate},status=${statusFilter})}" class="btn btn-secondary btn-sm">← Trước</a>
+        <div class="row">
+          <strong style="font-size:14px;"
+                  th:text="${viewMode == 'day' ? @fmt.weekdayDate(rangeFrom) : @fmt.date(rangeFrom) + ' – ' + @fmt.date(rangeTo)}"></strong>
+          <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${today},status=${statusFilter})}"
+             class="pill" style="cursor:pointer;">Hôm nay</a>
+        </div>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${nextDate},status=${statusFilter})}" class="btn btn-secondary btn-sm">Tiếp →</a>
+      </div>
+
+      <div class="tab-strip">
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='ALL')}"
+           th:classappend="${statusFilter == 'ALL'} ? ' active'" class="tab-chip">Tất cả</a>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='PENDING')}"
+           th:classappend="${statusFilter == 'PENDING'} ? ' active'" class="tab-chip">Chờ xác nhận</a>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='CONFIRMED')}"
+           th:classappend="${statusFilter == 'CONFIRMED'} ? ' active'" class="tab-chip">Đã xác nhận</a>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='COMPLETED')}"
+           th:classappend="${statusFilter == 'COMPLETED'} ? ' active'" class="tab-chip">Hoàn thành</a>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='REJECTED')}"
+           th:classappend="${statusFilter == 'REJECTED'} ? ' active'" class="tab-chip">Từ chối</a>
+        <a th:href="@{/dashboard/bookings(view=${viewMode},anchor=${anchorDate},status='CANCELLED')}"
+           th:classappend="${statusFilter == 'CANCELLED'} ? ' active'" class="tab-chip">Đã hủy</a>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+      <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
+
+      <div th:if="${groupedBookings.isEmpty()}" class="card muted" style="text-align:center;padding:42px 16px;">
+        Không có lịch hẹn nào trong khoảng thời gian này.
+      </div>
+
+      <section th:each="entry : ${groupedBookings}" class="card card-flush">
+        <div style="padding:10px 18px;background:var(--surface-muted);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:#4a433e;"
+             th:text="${@fmt.weekdayDate(entry.key) + ' · ' + entry.value.size() + ' lịch'}"></div>
+
+        <div th:each="b : ${entry.value}" class="list-item">
+          <div>
+            <div class="row">
+              <strong class="mono" th:text="${b.startTime + ' – ' + b.endTime}"></strong>
+              <span th:class="${@fmt.statusClass(b.status)}" th:text="${@fmt.statusLabel(b.status)}"></span>
+              <span class="small muted mono" th:text="'#' + ${b.bookingCode}"></span>
+            </div>
+            <div style="margin-top:4px;font-size:14px;">
+              <strong th:text="${b.customerName}"></strong>
+              <a th:href="'tel:' + ${b.customerPhone}" class="muted" th:text="' · ' + ${b.customerPhone}"></a>
+            </div>
+            <div class="small muted">
+              <span th:text="${b.serviceName + ' · ' + @fmt.duration(b.durationMinutes) + ' · '}"></span>
+              <span class="price" th:text="${@fmt.vnd(b.servicePriceVnd)}"></span>
+            </div>
+            <div th:if="${b.note}" class="small muted" style="font-style:italic;" th:text="'Ghi chú: ' + ${b.note}"></div>
+          </div>
+
+          <div class="row">
+            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+              <input type="hidden" name="status" value="CONFIRMED">
+              <input type="hidden" name="redirectTo" th:value="${'/dashboard/bookings?view=' + viewMode + '&anchor=' + anchorDate + '&status=' + statusFilter}">
+              <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
+            </form>
+            <form th:if="${b.status.name() == 'PENDING'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+              <input type="hidden" name="status" value="REJECTED">
+              <input type="hidden" name="redirectTo" th:value="${'/dashboard/bookings?view=' + viewMode + '&anchor=' + anchorDate + '&status=' + statusFilter}">
+              <button type="submit" class="btn btn-danger-soft btn-sm">Từ chối</button>
+            </form>
+            <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+              <input type="hidden" name="status" value="COMPLETED">
+              <input type="hidden" name="redirectTo" th:value="${'/dashboard/bookings?view=' + viewMode + '&anchor=' + anchorDate + '&status=' + statusFilter}">
+              <button type="submit" class="btn btn-primary btn-sm">Hoàn thành</button>
+            </form>
+            <form th:if="${b.status.name() == 'CONFIRMED'}" th:action="@{/dashboard/bookings/{id}/status(id=${b.id})}" method="post">
+              <input type="hidden" name="status" value="CANCELLED">
+              <input type="hidden" name="redirectTo" th:value="${'/dashboard/bookings?view=' + viewMode + '&anchor=' + anchorDate + '&status=' + statusFilter}">
+              <button type="submit" class="btn btn-secondary btn-sm">Hủy lịch</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav th:replace="~{fragments/layout :: bottomNav(${activeNav})}"></nav>
+</div>
+</body>
+</html>

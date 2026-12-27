@@ -1,0 +1,21 @@
+{
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "java.import.maven.enabled": true,
+  "files.exclude": {
+    "**/target": true,
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "search.exclude": {
+    "**/target": true,
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "editor.tabSize": 2,
+  "[java]": {
+    "editor.tabSize": 4
+  },
+  "tailwindCSS.includeLanguages": {
+    "typescriptreact": "html"
+  }
+}

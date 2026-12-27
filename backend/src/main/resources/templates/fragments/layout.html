@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title}">ĐặtLịch — Phần mềm đặt lịch cho Salon, Spa &amp; Tiệm Nail</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<aside th:fragment="sidebar(active, shopName, ownerName, shopSlug)" class="dash-sidebar">
+  <div style="display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);">
+    <span class="brand-mark">Đ</span>
+    <div style="min-width:0;">
+      <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" th:text="${shopName}">Tiệm</div>
+      <div class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" th:text="${ownerName}">Chủ tiệm</div>
+    </div>
+  </div>
+
+  <nav style="flex:1;padding:12px;" class="stack">
+    <a th:href="@{/dashboard}" th:classappend="${active == 'home'} ? ' active'" class="nav-link">Tổng quan</a>
+    <a th:href="@{/dashboard/bookings}" th:classappend="${active == 'bookings'} ? ' active'" class="nav-link">Lịch hẹn</a>
+    <a th:href="@{/dashboard/services}" th:classappend="${active == 'services'} ? ' active'" class="nav-link">Dịch vụ</a>
+    <a th:href="@{/dashboard/settings}" th:classappend="${active == 'settings'} ? ' active'" class="nav-link">Cài đặt</a>
+  </nav>
+
+  <div style="border-top:1px solid var(--border);padding:12px;" class="stack">
+    <div style="background:var(--surface-muted);border-radius:11px;padding:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Link đặt lịch</div>
+      <div class="small" style="font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+           th:text="'/booking/' + ${shopSlug}">/booking/slug</div>
+      <div class="row" style="margin-top:8px;">
+        <a th:href="@{/booking/{slug}(slug=${shopSlug})}" target="_blank" class="btn btn-secondary btn-sm" style="flex:1;">Mở trang</a>
+      </div>
+    </div>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="btn btn-ghost btn-block" style="justify-content:flex-start;">Đăng xuất</button>
+    </form>
+  </div>
+</aside>
+
+<header th:fragment="mobileTopbar(shopName, shopSlug)" class="topbar mobile-topbar">
+  <div class="topbar-inner" style="width:100%;">
+    <div class="logo" style="min-width:0;">
+      <span class="brand-mark" style="width:30px;height:30px;font-size:14px;">Đ</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;" th:text="${shopName}">Tiệm</span>
+    </div>
+    <div class="row" style="flex-wrap:nowrap;">
+      <a th:href="@{/booking/{slug}(slug=${shopSlug})}" target="_blank" class="btn btn-secondary btn-sm">Link</a>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-secondary btn-sm">Thoát</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<nav th:fragment="bottomNav(active)" class="bottom-nav">
+  <a th:href="@{/dashboard}" th:classappend="${active == 'home'} ? ' active'">Tổng quan</a>
+  <a th:href="@{/dashboard/bookings}" th:classappend="${active == 'bookings'} ? ' active'">Lịch hẹn</a>
+  <a th:href="@{/dashboard/services}" th:classappend="${active == 'services'} ? ' active'">Dịch vụ</a>
+  <a th:href="@{/dashboard/settings}" th:classappend="${active == 'settings'} ? ' active'">Cài đặt</a>
+</nav>
+
+</body>
+</html>

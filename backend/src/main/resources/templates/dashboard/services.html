@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý dịch vụ — ĐặtLịch')}"></head>
+<body>
+<div class="dash-shell">
+  <aside th:replace="~{fragments/layout :: sidebar(${activeNav}, ${owner.shopName}, ${owner.fullName}, ${owner.shopSlug})}"></aside>
+
+  <div class="dash-main">
+    <header th:replace="~{fragments/layout :: mobileTopbar(${owner.shopName}, ${owner.shopSlug})}"></header>
+
+    <main class="dash-content stack-lg">
+      <div>
+        <h1 style="margin:0;font-size:24px;">Quản lý dịch vụ</h1>
+        <p class="muted" style="margin:4px 0 0;">Thiết lập tên, giá và thời lượng để hệ thống tự tính giờ trống.</p>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+      <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
+
+      <!-- Create / Edit Service Form -->
+      <form th:action="${editing != null ? '/dashboard/services/' + editing.id : '/dashboard/services'}"
+            method="post" class="card stack">
+        <div class="between">
+          <h2 style="margin:0;font-size:16px;" th:text="${editing != null ? 'Chỉnh sửa dịch vụ' : 'Thêm dịch vụ mới'}"></h2>
+          <a th:if="${editing != null}" th:href="@{/dashboard/services}" class="btn btn-secondary btn-sm">Hủy sửa</a>
+        </div>
+
+        <div class="grid-2">
+          <div style="grid-column:1 / -1;">
+            <label for="svcName" class="label">Tên dịch vụ</label>
+            <input id="svcName" name="name" required maxlength="150" class="input"
+                   placeholder="Ví dụ: Gội đầu dưỡng sinh 60p" th:value="${editing != null ? editing.name : ''}">
+          </div>
+          <div>
+            <label for="svcPrice" class="label">Giá (VNĐ)</label>
+            <input id="svcPrice" name="priceVnd" type="number" required min="0" step="1000" class="input"
+                   th:value="${editing != null ? editing.priceVnd : 150000}">
+          </div>
+          <div>
+            <label for="svcDuration" class="label">Thời lượng (phút)</label>
+            <input id="svcDuration" name="durationMinutes" type="number" required min="5" max="480" step="5" class="input"
+                   th:value="${editing != null ? editing.durationMinutes : 45}">
+          </div>
+          <div style="grid-column:1 / -1;">
+            <label for="svcDesc" class="label">Mô tả ngắn (không bắt buộc)</label>
+            <textarea id="svcDesc" name="description" maxlength="1000" class="textarea"
+                      placeholder="Bao gồm cắt da, tạo form..." th:text="${editing != null ? editing.description : ''}"></textarea>
+          </div>
+        </div>
+
+        <label class="row" style="font-size:13px;cursor:pointer;">
+          <input type="checkbox" name="active" value="true" th:checked="${editing == null or editing.active}">
+          <span>Hiển thị để khách đặt lịch online</span>
+        </label>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary" th:text="${editing != null ? 'Lưu thay đổi' : 'Thêm dịch vụ'}">Thêm dịch vụ</button>
+        </div>
+      </form>
+
+      <!-- Services List -->
+      <div th:if="${#lists.isEmpty(services)}" class="card muted" style="text-align:center;padding:36px 16px;">
+        Tiệm chưa có dịch vụ nào. Hãy thêm dịch vụ đầu tiên ở form phía trên.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(services)}" class="grid-2">
+        <div th:each="s : ${services}" class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div class="between" style="align-items:flex-start;">
+              <strong th:text="${s.name}"></strong>
+              <span th:class="${s.active ? 'badge badge-completed' : 'badge badge-cancelled'}"
+                    th:text="${s.active ? 'Đang mở' : 'Tạm ngưng'}"></span>
+            </div>
+            <p th:if="${s.description}" class="small muted" style="margin:6px 0 0;" th:text="${s.description}"></p>
+            <div class="row" style="margin-top:10px;">
+              <span class="price" th:text="${@fmt.vnd(s.priceVnd)}"></span>
+              <span class="small muted" th:text="${@fmt.duration(s.durationMinutes)}"></span>
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:flex-end;border-top:1px solid #f1ece6;padding-top:10px;">
+            <a th:href="@{/dashboard/services(editId=${s.id})}" class="btn btn-secondary btn-sm">Sửa</a>
+            <form th:action="@{/dashboard/services/{id}/delete(id=${s.id})}" method="post"
+                  onsubmit="return confirm('Bạn muốn xóa dịch vụ này?');">
+              <button type="submit" class="btn btn-danger-soft btn-sm">Xóa</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav th:replace="~{fragments/layout :: bottomNav(${activeNav})}"></nav>
+</div>
+</body>
+</html>

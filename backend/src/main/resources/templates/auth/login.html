@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập — ĐặtLịch')}"></head>
+<body>
+<div class="auth-wrap">
+  <a th:href="@{/}" class="logo" style="margin-bottom:22px;">
+    <span class="brand-mark">Đ</span>
+    <span>ĐặtLịch</span>
+  </a>
+
+  <div class="card" style="width:100%;max-width:420px;padding:26px;">
+    <h1 style="margin:0;font-size:21px;">Đăng nhập</h1>
+    <p class="muted" style="margin:4px 0 18px;">Quản lý lịch hẹn, dịch vụ và giờ mở cửa của bạn.</p>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/login}" method="post" class="stack">
+      <div>
+        <label for="email" class="label">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email"
+               class="input" placeholder="chu-tiem@example.com" th:value="${email}">
+      </div>
+      <div>
+        <label for="password" class="label">Mật khẩu</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password"
+               class="input" placeholder="Nhập mật khẩu">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">Đăng nhập</button>
+    </form>
+
+    <p class="muted" style="text-align:center;margin:18px 0 0;">
+      Chưa có tài khoản?
+      <a th:href="@{/register}" style="color:var(--brand);font-weight:600;">Tạo tiệm miễn phí</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

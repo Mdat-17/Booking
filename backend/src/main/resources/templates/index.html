@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ĐặtLịch — Phần mềm đặt lịch cho Salon, Spa & Tiệm Nail')}"></head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a th:href="@{/}" class="logo">
+      <span class="brand-mark">Đ</span>
+      <span>ĐặtLịch</span>
+    </a>
+    <nav class="row">
+      <a th:href="@{/login}" class="btn btn-ghost">Đăng nhập</a>
+      <a th:href="@{/register}" class="btn btn-primary">Tạo tiệm miễn phí</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="container">
+    <div class="hero">
+      <span class="pill">Dành cho Salon tóc, Spa &amp; Tiệm Nail Việt Nam</span>
+      <h1>Quản lý lịch hẹn gọn gàng, khách tự đặt online 24/7</h1>
+      <p style="font-size:16px;color:var(--muted);margin:0 0 26px;">
+        Ngừng ghi sổ tay và nhắn tin qua lại để dò giờ trống. Tạo trang đặt lịch riêng cho tiệm,
+        duyệt khách trên điện thoại và giữ lịch chính xác tuyệt đối.
+      </p>
+      <div class="row">
+        <a th:href="@{/register}" class="btn btn-primary" style="padding:12px 24px;">Bắt đầu ngay</a>
+        <a th:href="@{/login}" class="btn btn-secondary" style="padding:12px 24px;">Tôi đã có tài khoản</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:rgba(255,255,255,.7);border-top:1px solid var(--border);padding:44px 0;">
+    <div class="container">
+      <h2 style="margin:0 0 22px;font-size:22px;">Đủ tính năng cần thiết để vận hành tiệm mỗi ngày</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:16px;">Trang đặt lịch riêng</h3>
+          <p class="muted" style="margin:0;">Mỗi tiệm nhận một đường dẫn <code>/booking/ten-tiem</code> gọn đẹp để gắn lên Facebook, Zalo, Instagram.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:16px;">Tự động chặn trùng giờ</h3>
+          <p class="muted" style="margin:0;">Tính khung giờ trống theo thời lượng dịch vụ, giờ mở cửa và ngày nghỉ. Không bao giờ nhận chồng lịch.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:16px;">Khách đặt không cần tài khoản</h3>
+          <p class="muted" style="margin:0;">Chỉ cần chọn dịch vụ, ngày giờ, nhập tên và số điện thoại. Thao tác mượt trên điện thoại trong 30 giây.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:16px;">Quản lý lịch &amp; doanh thu</h3>
+          <p class="muted" style="margin:0;">Duyệt lịch nhanh: xác nhận, từ chối, hủy, hoàn thành. Theo dõi lịch theo ngày/tuần và doanh thu dự kiến.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="cta-band">
+      <h2>Sẵn sàng nhận lịch hẹn online cho tiệm của bạn?</h2>
+      <p>Đăng ký trong chưa đầy 1 phút, thêm dịch vụ và gửi ngay đường dẫn đặt lịch cho khách quen.</p>
+      <a th:href="@{/register}" class="btn" style="background:#fff;color:var(--brand-hover);">Tạo trang đặt lịch cho tiệm</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">© 2026 ĐặtLịch — Nền tảng đặt lịch hẹn cho Salon, Spa &amp; Tiệm Nail.</footer>
+</body>
+</html>

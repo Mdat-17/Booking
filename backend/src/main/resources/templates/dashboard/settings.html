@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cài đặt cửa hàng — ĐặtLịch')}"></head>
+<body>
+<div class="dash-shell">
+  <aside th:replace="~{fragments/layout :: sidebar(${activeNav}, ${owner.shopName}, ${owner.fullName}, ${owner.shopSlug})}"></aside>
+
+  <div class="dash-main">
+    <header th:replace="~{fragments/layout :: mobileTopbar(${owner.shopName}, ${owner.shopSlug})}"></header>
+
+    <main class="dash-content stack-lg">
+      <div>
+        <h1 style="margin:0;font-size:24px;">Cài đặt cửa hàng</h1>
+        <p class="muted" style="margin:4px 0 0;">Cập nhật thông tin tiệm, giờ làm việc hàng tuần và ngày nghỉ lễ.</p>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+      <div th:if="${notice}" class="alert alert-success" th:text="${notice}"></div>
+
+      <!-- Shop profile -->
+      <form th:action="@{/dashboard/settings/shop}" method="post" class="card stack">
+        <h2 style="margin:0;font-size:16px;">Thông tin cửa hàng</h2>
+        <div class="grid-2">
+          <div>
+            <label for="shopName" class="label">Tên cửa hàng</label>
+            <input id="shopName" name="name" required maxlength="150" class="input" th:value="${shop.name}">
+          </div>
+          <div>
+            <label for="shopSlug" class="label">Đường dẫn đặt lịch</label>
+            <div class="input-prefix">
+              <span>/booking/</span>
+              <input id="shopSlug" name="slug" required class="input" th:value="${shop.slug}">
+            </div>
+          </div>
+          <div>
+            <label for="shopPhone" class="label">Số điện thoại liên hệ</label>
+            <input id="shopPhone" name="phone" type="tel" class="input" th:value="${shop.phone}">
+          </div>
+          <div>
+            <label for="slotStepMin" class="label">Bước nhảy khung giờ</label>
+            <select id="slotStepMin" name="slotStepMin" class="select">
+              <option value="15" th:selected="${shop.slotStepMin == 15}">15 phút</option>
+              <option value="30" th:selected="${shop.slotStepMin == 30}">30 phút</option>
+              <option value="60" th:selected="${shop.slotStepMin == 60}">60 phút</option>
+            </select>
+          </div>
+          <div style="grid-column:1 / -1;">
+            <label for="shopAddress" class="label">Địa chỉ</label>
+            <input id="shopAddress" name="address" maxlength="255" class="input" th:value="${shop.address}">
+          </div>
+          <div style="grid-column:1 / -1;">
+            <label for="shopDesc" class="label">Giới thiệu ngắn</label>
+            <textarea id="shopDesc" name="description" maxlength="1000" class="textarea" th:text="${shop.description}"></textarea>
+          </div>
+        </div>
+        <label class="row" style="font-size:13px;cursor:pointer;">
+          <input type="checkbox" name="active" value="true" th:checked="${shop.active}">
+          <span>Mở nhận đặt lịch online</span>
+        </label>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+      </form>
+
+      <!-- Opening hours -->
+      <form th:action="@{/dashboard/settings/hours}" method="post" class="card stack">
+        <h2 style="margin:0;font-size:16px;">Giờ mở cửa hàng tuần</h2>
+        <div>
+          <div th:each="h : ${hours}" class="hour-row">
+            <div class="between" style="min-width:170px;">
+              <strong style="font-size:14px;" th:text="${@fmt.dayName(h.dayOfWeek)}">Thứ 2</strong>
+              <label class="row small muted" style="gap:6px;cursor:pointer;">
+                <input type="checkbox" th:name="'closed_' + ${h.dayOfWeek}" value="true" th:checked="${h.closed}">
+                Nghỉ
+              </label>
+            </div>
+            <div class="row">
+              <input type="time" class="input" style="width:130px;padding:7px 10px;"
+                     th:name="'open_' + ${h.dayOfWeek}"
+                     th:value="${h.openTime != null ? @fmt.time(h.openTime) : '09:00'}">
+              <span class="small muted">đến</span>
+              <input type="time" class="input" style="width:130px;padding:7px 10px;"
+                     th:name="'close_' + ${h.dayOfWeek}"
+                     th:value="${h.closeTime != null ? @fmt.time(h.closeTime) : '20:00'}">
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">Lưu giờ mở cửa</button>
+        </div>
+      </form>
+
+      <!-- Days off -->
+      <section class="card stack">
+        <h2 style="margin:0;font-size:16px;">Ngày nghỉ đột xuất / ngày lễ</h2>
+        <form th:action="@{/dashboard/settings/days-off}" method="post" class="row">
+          <input name="offDate" type="date" required th:min="${today}" th:value="${today}" class="input" style="max-width:180px;">
+          <input name="reason" maxlength="200" class="input" style="flex:1;min-width:180px;" placeholder="Lý do nghỉ (ví dụ: Nghỉ Tết)">
+          <button type="submit" class="btn btn-primary">Thêm ngày nghỉ</button>
+        </form>
+
+        <p th:if="${#lists.isEmpty(daysOff)}" class="muted" style="margin:0;">Chưa có ngày nghỉ nào sắp tới.</p>
+
+        <div th:if="${!#lists.isEmpty(daysOff)}" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+          <div th:each="d : ${daysOff}" class="list-item" style="padding:10px 14px;">
+            <div>
+              <strong th:text="${@fmt.date(d.offDate)}"></strong>
+              <span th:if="${d.reason}" class="muted" th:text="' · ' + ${d.reason}"></span>
+            </div>
+            <form th:action="@{/dashboard/settings/days-off/{id}/delete(id=${d.id})}" method="post">
+              <button type="submit" class="btn btn-danger-soft btn-sm">Xóa</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav th:replace="~{fragments/layout :: bottomNav(${activeNav})}"></nav>
+</div>
+</body>
+</html>

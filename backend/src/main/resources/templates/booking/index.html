@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${shop != null ? shop.name + ' — Đặt lịch online' : 'Không tìm thấy cửa hàng'})}"></head>
+<body>
+
+<div th:if="${shopError != null}" class="auth-wrap">
+  <div class="card" style="max-width:420px;text-align:center;padding:32px;">
+    <span class="brand-mark" style="margin:0 auto 12px;width:44px;height:44px;">Đ</span>
+    <h1 style="margin:0 0 8px;font-size:20px;">Không tìm thấy cửa hàng</h1>
+    <p class="muted" th:text="${shopError}">Đường dẫn không tồn tại.</p>
+  </div>
+</div>
+
+<div th:if="${shop != null}" style="padding-bottom:44px;">
+  <div style="background:#fff;border-bottom:1px solid var(--border);padding:22px 0;">
+    <div class="container-sm">
+      <span class="pill" style="margin-bottom:8px;">Đặt lịch online</span>
+      <h1 style="margin:0;font-size:26px;" th:text="${shop.name}">Tên tiệm</h1>
+      <p th:if="${shop.description}" class="muted" style="margin:6px 0 0;" th:text="${shop.description}"></p>
+      <div class="row muted" style="margin-top:12px;">
+        <a th:if="${shop.phone}" th:href="'tel:' + ${shop.phone}" style="font-weight:600;color:var(--brand);" th:text="${shop.phone}"></a>
+        <span th:if="${shop.address}" th:text="'· ' + ${shop.address}"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-sm stack-lg" style="padding-top:20px;">
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- Form chọn dịch vụ & ngày (GET reload khung giờ trống thực tế từ DB) -->
+    <form id="filterForm" th:action="@{/booking/{slug}(slug=${shop.slug})}" method="get" class="stack-lg">
+      <section class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <span class="step-badge">1</span>
+          <h2 style="margin:0;font-size:16px;">Chọn dịch vụ</h2>
+        </div>
+
+        <p th:if="${#lists.isEmpty(shop.services)}" class="muted" style="margin:0;">
+          Cửa hàng hiện chưa mở dịch vụ nào để đặt lịch online.
+        </p>
+
+        <div th:if="${!#lists.isEmpty(shop.services)}" class="stack">
+          <label th:each="svc : ${shop.services}" class="service-option">
+            <input type="radio" name="serviceId" th:value="${svc.id}"
+                   th:checked="${svc.id == selectedServiceId}"
+                   onchange="document.getElementById('filterForm').submit()">
+            <div class="between" style="align-items:flex-start;">
+              <div>
+                <div style="font-weight:700;" th:text="${svc.name}">Tên dịch vụ</div>
+                <div th:if="${svc.description}" class="small muted" style="margin-top:2px;" th:text="${svc.description}"></div>
+                <div class="small muted" style="margin-top:4px;" th:text="${@fmt.duration(svc.durationMinutes)}">45 phút</div>
+              </div>
+              <span class="price" th:text="${@fmt.vnd(svc.priceVnd)}">150.000₫</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <section th:if="${!#lists.isEmpty(shop.services)}" class="card">
+        <div class="row" style="margin-bottom:12px;">
+          <span class="step-badge">2</span>
+          <h2 style="margin:0;font-size:16px;">Chọn ngày &amp; giờ trống</h2>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label for="dateInput" class="label">Ngày đặt lịch</label>
+          <input id="dateInput" name="date" type="date" class="input" style="max-width:220px;"
+                 th:min="${today}" th:max="${maxDate}" th:value="${selectedDate}"
+                 onchange="document.getElementById('filterForm').submit()">
+          <div class="small muted" style="margin-top:6px;" th:text="${@fmt.weekdayDate(selectedDate)}"></div>
+        </div>
+
+        <div th:if="${slotsData == null or #lists.isEmpty(slotsData.slots)}"
+             style="background:var(--surface-muted);border-radius:11px;padding:16px;text-align:center;" class="muted"
+             th:text="${slotsData != null and slotsData.unavailableReason != null ? slotsData.unavailableReason : 'Không còn khung giờ trống.'}">
+        </div>
+
+        <div th:if="${slotsData != null and !#lists.isEmpty(slotsData.slots)}" class="slot-grid" id="slotGrid">
+          <button th:each="slot : ${slotsData.slots}" type="button" class="slot-btn"
+                  th:data-time="${slot.startTime}" th:text="${slot.startTime}"
+                  onclick="selectSlot(this)">09:00</button>
+        </div>
+      </section>
+    </form>
+
+    <!-- Form gửi lịch hẹn -->
+    <form th:if="${!#lists.isEmpty(shop.services)}"
+          th:action="@{/booking/{slug}(slug=${shop.slug})}" method="post" class="card stack">
+      <input type="hidden" name="serviceId" th:value="${selectedServiceId}">
+      <input type="hidden" name="date" th:value="${selectedDate}">
+      <input type="hidden" id="startTimeInput" name="startTime" value="">
+
+      <div class="row">
+        <span class="step-badge">3</span>
+        <h2 style="margin:0;font-size:16px;">Thông tin liên hệ</h2>
+      </div>
+
+      <div id="pickedSlotInfo" class="small" style="color:var(--brand);font-weight:600;display:none;"></div>
+
+      <div>
+        <label for="customerName" class="label">Họ và tên</label>
+        <input id="customerName" name="customerName" required minlength="2" maxlength="120"
+               class="input" placeholder="Ví dụ: Nguyễn Thảo Vy">
+      </div>
+
+      <div>
+        <label for="customerPhone" class="label">Số điện thoại</label>
+        <input id="customerPhone" name="customerPhone" type="tel" required
+               class="input" placeholder="0909 123 456">
+      </div>
+
+      <div>
+        <label for="note" class="label">Ghi chú cho tiệm (không bắt buộc)</label>
+        <textarea id="note" name="note" maxlength="500" class="textarea"
+                  placeholder="Ví dụ: Muốn làm mẫu nhẹ nhàng..."></textarea>
+      </div>
+
+      <button id="submitBtn" type="submit" class="btn btn-primary btn-block" style="padding:12px;" disabled>
+        Chọn khung giờ ở bước 2 để đặt lịch
+      </button>
+    </form>
+
+    <section class="card">
+      <h3 style="margin:0 0 10px;font-size:14px;">Giờ mở cửa</h3>
+      <div class="grid-2" style="gap:6px 24px;font-size:13px;">
+        <div th:each="h : ${shop.businessHours}" class="between">
+          <span class="muted" th:text="${@fmt.dayName(h.dayOfWeek)}">Thứ 2</span>
+          <strong th:text="${h.closed ? 'Nghỉ' : @fmt.time(h.openTime) + ' – ' + @fmt.time(h.closeTime)}">09:00 – 20:00</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  function selectSlot(btn) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const time = btn.getAttribute('data-time');
+    document.getElementById('startTimeInput').value = time;
+    const info = document.getElementById('pickedSlotInfo');
+    info.style.display = 'block';
+    info.textContent = 'Đã chọn khung giờ: ' + time;
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Xác nhận đặt lịch lúc ' + time;
+  }
+</script>
+</body>
+</html>

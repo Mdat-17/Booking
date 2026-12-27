@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký — ĐặtLịch')}"></head>
+<body>
+<div class="auth-wrap">
+  <a th:href="@{/}" class="logo" style="margin-bottom:22px;">
+    <span class="brand-mark">Đ</span>
+    <span>ĐặtLịch</span>
+  </a>
+
+  <div class="card" style="width:100%;max-width:440px;padding:26px;">
+    <h1 style="margin:0;font-size:21px;">Tạo trang đặt lịch cho tiệm</h1>
+    <p class="muted" style="margin:4px 0 18px;">Hoàn tất trong 1 phút, không cần thẻ thanh toán.</p>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/register}" method="post" class="stack">
+      <div>
+        <label for="fullName" class="label">Họ và tên chủ tiệm</label>
+        <input id="fullName" name="fullName" required class="input"
+               placeholder="Ví dụ: Nguyễn Lan Anh" th:value="${fullName}">
+      </div>
+      <div>
+        <label for="shopName" class="label">Tên salon / spa / tiệm nail</label>
+        <input id="shopName" name="shopName" required class="input"
+               placeholder="Ví dụ: Nails Xinh Quận 1" th:value="${shopName}">
+      </div>
+      <div>
+        <label for="slug" class="label">Đường dẫn đặt lịch (tùy chọn)</label>
+        <div class="input-prefix">
+          <span>/booking/</span>
+          <input id="slug" name="slug" class="input" placeholder="nails-xinh-quan-1" th:value="${slug}">
+        </div>
+        <div class="small muted" style="margin-top:4px;">Để trống hệ thống tự tạo từ tên tiệm.</div>
+      </div>
+      <div>
+        <label for="phone" class="label">Số điện thoại tiệm</label>
+        <input id="phone" name="phone" type="tel" class="input" placeholder="0909 123 456" th:value="${phone}">
+      </div>
+      <div>
+        <label for="email" class="label">Email đăng nhập</label>
+        <input id="email" name="email" type="email" required class="input"
+               placeholder="chu-tiem@example.com" th:value="${email}">
+      </div>
+      <div>
+        <label for="password" class="label">Mật khẩu (tối thiểu 8 ký tự)</label>
+        <input id="password" name="password" type="password" required minlength="8"
+               class="input" placeholder="Ít nhất 8 ký tự">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">Đăng ký &amp; Bắt đầu</button>
+    </form>
+
+    <p class="muted" style="text-align:center;margin:18px 0 0;">
+      Đã có tài khoản?
+      <a th:href="@{/login}" style="color:var(--brand);font-weight:600;">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  const nameInput = document.getElementById('shopName');
+  const slugInput = document.getElementById('slug');
+  let touched = slugInput.value.length > 0;
+  slugInput.addEventListener('input', () => { touched = true; });
+  nameInput.addEventListener('input', () => {
+    if (touched) return;
+    slugInput.value = nameInput.value
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  });
+</script>
+</body>
+</html>
