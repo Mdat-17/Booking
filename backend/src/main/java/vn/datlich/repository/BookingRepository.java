@@ -18,6 +18,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByBookingCode(String bookingCode);
 
+    List<Booking> findByCustomerPhoneInOrderByStartsAtDesc(Collection<String> customerPhones);
+
     Optional<Booking> findByIdAndShopId(Long id, Long shopId);
 
     @Query("""

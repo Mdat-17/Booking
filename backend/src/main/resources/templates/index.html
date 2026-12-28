@@ -33,6 +33,7 @@
           <a href="#overview" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Tổng quan</a>
           <a href="#features" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Tính năng</a>
           <a href="#pricing" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Bảng giá</a>
+          <a href="/my-bookings" class="nav-link" onclick="closeMobileMenu()" style="padding:9px 12px;border-radius:10px;">Tra cứu lịch hẹn</a>
           <div style="height:1px;background:var(--border);margin:6px 4px;"></div>
           <a href="/login" class="btn btn-ghost btn-sm btn-block" style="justify-content:flex-start;padding:8px 12px;border-radius:10px;">Đăng nhập</a>
           <a href="/register" class="btn btn-primary btn-sm btn-block" style="padding:9px 12px;border-radius:10px;margin-top:2px;">Dùng thử miễn phí</a>
@@ -226,6 +227,10 @@
         lastTouchEnd = now;
       }, { passive: false });
     })();
+
+  document.addEventListener('DOMContentLoaded', () => {
+  setMobileMenuOpen(false);
+});
   </script>
 
 </body>

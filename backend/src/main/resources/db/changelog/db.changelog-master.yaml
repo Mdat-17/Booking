@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-init.sql
   - include:
       file: db/changelog/changes/002-add-admin-role.sql
+  - include:
+      file: db/changelog/changes/003-booking-customer-phone-index.sql

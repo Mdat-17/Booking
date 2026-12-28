@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: salon-booking-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:salon_booking}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:salon_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:salon_pass_change_me}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: ${PORT:${SERVER_PORT:8080}}
+  error:
+    include-message: never
+
+app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  email:
+    enabled: ${APP_EMAIL_ENABLED:true}
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000}
+  cookie:
+    name: ${APP_COOKIE_NAME:datlich_token}
+    secure: ${APP_COOKIE_SECURE:true}
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  admin:
+    email: ${APP_ADMIN_EMAIL:}
+    password: ${APP_ADMIN_PASSWORD:}
+    full-name: ${APP_ADMIN_FULL_NAME:Quản trị hệ thống}   

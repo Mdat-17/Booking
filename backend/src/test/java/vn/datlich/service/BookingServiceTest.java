@@ -167,6 +167,43 @@ class BookingServiceTest {
     }
 
     @Test
+    void findCustomerBookingsByPhone_normalizesPhoneAndMapsBookingDetails() {
+        Booking booking = new Booking();
+        booking.setShop(shop);
+        booking.setBookingCode("DL-ABC234");
+        booking.setServiceNameSnapshot("Sơn gel cơ bản");
+        booking.setServicePriceSnapshot(180000L);
+        booking.setDurationMinSnapshot(45);
+        booking.setStartsAt(tomorrow.atTime(10, 0).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant());
+        booking.setEndsAt(tomorrow.atTime(10, 45).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant());
+        booking.setStatus(BookingStatus.CONFIRMED);
+        when(bookingRepository.findByCustomerPhoneInOrderByStartsAtDesc(
+            List.of("0909123456", "+84909123456")
+        )).thenReturn(List.of(booking));
+
+        List<CustomerBookingResponse> results = bookingService.findCustomerBookingsByPhone("0909 123 456");
+
+        assertThat(results).singleElement().satisfies(result -> {
+            assertThat(result.bookingCode()).isEqualTo("DL-ABC234");
+            assertThat(result.shopName()).isEqualTo("Nails Xinh");
+            assertThat(result.date()).isEqualTo(tomorrow);
+            assertThat(result.startTime()).isEqualTo("10:00");
+            assertThat(result.endTime()).isEqualTo("10:45");
+            assertThat(result.status()).isEqualTo(BookingStatus.CONFIRMED);
+        });
+    }
+
+    @Test
+    void findCustomerBookingsByPhone_rejectsInvalidPhone() {
+        assertThatThrownBy(() -> bookingService.findCustomerBookingsByPhone("not-a-phone"))
+            .isInstanceOf(ApiException.class)
+            .extracting("code")
+            .isEqualTo("INVALID_PHONE");
+
+        verifyNoInteractions(bookingRepository);
+    }
+
+    @Test
     void updateBookingStatus_rejectsInvalidTransition() {
         Booking booking = new Booking();
         ReflectionTestUtils.setField(booking, "id", 5L);

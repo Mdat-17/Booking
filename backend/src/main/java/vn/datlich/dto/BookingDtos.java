@@ -81,6 +81,17 @@ public final class BookingDtos {
         BookingStatus status
     ) {}
 
+    public record CustomerBookingResponse(
+        String bookingCode,
+        String shopName,
+        String serviceName,
+        Long servicePriceVnd,
+        LocalDate date,
+        String startTime,
+        String endTime,
+        BookingStatus status
+    ) {}
+
     public record OwnerBookingResponse(
         Long id,
         String bookingCode,

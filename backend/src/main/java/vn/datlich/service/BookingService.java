@@ -262,6 +262,37 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
+    public List<CustomerBookingResponse> findCustomerBookingsByPhone(String phone) {
+        String normalizedPhone = normalizePhone(phone);
+        if (!VN_PHONE.matcher(normalizedPhone).matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PHONE", "Số điện thoại Việt Nam không hợp lệ.");
+        }
+
+        List<String> phoneVariants = normalizedPhone.startsWith("+84")
+            ? List.of(normalizedPhone, "0" + normalizedPhone.substring(3))
+            : List.of(normalizedPhone, "+84" + normalizedPhone.substring(1));
+
+        return bookingRepository.findByCustomerPhoneInOrderByStartsAtDesc(phoneVariants)
+            .stream()
+            .map(b -> {
+                ZoneId zone = ZoneId.of(b.getShop().getTimezone());
+                ZonedDateTime start = b.getStartsAt().atZone(zone);
+                ZonedDateTime end = b.getEndsAt().atZone(zone);
+                return new CustomerBookingResponse(
+                    b.getBookingCode(),
+                    b.getShop().getName(),
+                    b.getServiceNameSnapshot(),
+                    b.getServicePriceSnapshot(),
+                    start.toLocalDate(),
+                    start.toLocalTime().format(HH_MM),
+                    end.toLocalTime().format(HH_MM),
+                    b.getStatus()
+                );
+            })
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<OwnerBookingResponse> listOwnerBookings(LocalDate from, LocalDate to, BookingStatus status) {
         Shop shop = currentOwnerService.requireShop();
         ZoneId zone = ZoneId.of(shop.getTimezone());

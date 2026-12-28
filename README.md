@@ -36,3 +36,28 @@ Mở trình duyệt:
 
 ## Tài khoản Super Admin
 Cấu hình trong `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME`). Backend tự động tạo tài khoản `ADMIN` khi khởi động nếu email chưa tồn tại.
+
+## Deploy miễn phí bằng Render và Neon
+
+1. Tạo PostgreSQL project trên [Neon](https://neon.tech/) và lấy host, database, username, password.
+2. Trên [Render](https://render.com/), tạo **Web Service** từ repository GitHub này:
+   - Runtime: **Docker**
+   - Root Directory: `backend`
+   - Dockerfile: `Dockerfile`
+   - Instance Type: **Free**
+3. Thêm các biến môi trường vào service Render:
+
+   | Key | Value |
+   | --- | --- |
+   | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<neon-host>/<database>?sslmode=require` |
+   | `SPRING_DATASOURCE_USERNAME` | Neon username |
+   | `SPRING_DATASOURCE_PASSWORD` | Neon password |
+   | `APP_JWT_SECRET` | Secret ngẫu nhiên dài ít nhất 32 ký tự |
+   | `APP_PUBLIC_URL` | URL HTTPS Render cấp, ví dụ `https://ten-service.onrender.com` |
+   | `APP_COOKIE_SECURE` | `true` |
+   | `APP_EMAIL_ENABLED` | `false` |
+
+   Render cung cấp biến `PORT` cho ứng dụng. Khi email bị tắt, đăng ký tài khoản vẫn hoạt động nhưng không gửi email chào mừng; Render Free chặn kết nối SMTP trên cổng 587. Hãy đặt `APP_EMAIL_ENABLED=false` để tránh gửi email qua cổng bị chặn.
+4. Nhấn **Deploy**. Liquibase sẽ tạo/cập nhật schema trên Neon khi ứng dụng khởi động. Dùng URL Render để mở trang chủ và gửi link dạng `/booking/{slug}` cho khách.
+
+Render Free có thể dừng service sau 15 phút không có truy cập; lượt truy cập tiếp theo có thể mất khoảng một phút để khởi động. Neon Free có giới hạn tài nguyên và tự scale về 0 khi không hoạt động. Đây phù hợp để thử nghiệm, không đảm bảo hoạt động liên tục như dịch vụ production.

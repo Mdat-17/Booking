@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tra cứu lịch hẹn — ĐặtLịch')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="card stack" style="width:100%;max-width:520px;padding:26px;">
+    <a th:href="@{/}" class="logo" style="margin-bottom:4px;">
+      <span class="brand-mark">Đ</span>
+      <span>ĐặtLịch</span>
+    </a>
+
+    <div>
+      <h1 style="margin:0;font-size:21px;">Tra cứu lịch hẹn</h1>
+      <p class="muted" style="margin:4px 0 0;">Nhập số điện thoại bạn đã dùng khi đặt lịch.</p>
+      <p class="muted small" style="margin:6px 0 0;">Ai biết số điện thoại này cũng có thể tra cứu các lịch hẹn tương ứng.</p>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/my-bookings}" method="post" class="stack">
+      <div>
+        <label for="phone" class="label">Số điện thoại</label>
+        <input id="phone" name="phone" type="tel" required maxlength="20" autocomplete="tel"
+               inputmode="tel" class="input" placeholder="0909 123 456" th:value="${phone}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">Tra cứu</button>
+    </form>
+
+    <div th:if="${bookings != null and #lists.isEmpty(bookings)}" class="card muted"
+         style="text-align:center;padding:18px;">
+      Không tìm thấy lịch hẹn nào với số điện thoại này.
+    </div>
+
+    <section th:if="${bookings != null and !#lists.isEmpty(bookings)}" class="stack">
+      <h2 style="margin:0;font-size:16px;" th:text="${#lists.size(bookings)} + ' lịch hẹn'">Lịch hẹn</h2>
+      <article th:each="booking : ${bookings}" class="card stack" style="padding:14px;gap:8px;">
+        <div class="between" style="gap:8px;">
+          <strong th:text="${booking.shopName}">Tên tiệm</strong>
+          <span th:class="${@fmt.statusClass(booking.status)}"
+                th:text="${@fmt.statusLabel(booking.status)}">Chờ xác nhận</span>
+        </div>
+        <div class="between">
+          <span class="muted">Ngày hẹn</span>
+          <strong th:text="${@fmt.date(booking.date) + ' · ' + booking.startTime + '–' + booking.endTime}"></strong>
+        </div>
+        <div class="between">
+          <span class="muted">Dịch vụ</span>
+          <strong th:text="${booking.serviceName}">Dịch vụ</strong>
+        </div>
+        <div class="between">
+          <span class="muted">Mã lịch hẹn</span>
+          <strong class="mono" th:text="${booking.bookingCode}">DL-XXXXXX</strong>
+        </div>
+        <div class="between">
+          <span class="muted">Giá dự kiến</span>
+          <span class="price" th:text="${@fmt.vnd(booking.servicePriceVnd)}">0₫</span>
+        </div>
+      </article>
+    </section>
+
+    <a th:href="@{/}" class="btn btn-secondary btn-block">Về trang chủ</a>
+  </div>
+</div>
+</body>
+</html>
